@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Investment Manager</title>
+  <style>
+:root{--ink:#0f1b2d;--muted:#667085;--bg:#f4f6f9;--card:#fff;--line:#e6e9ef;--accent:#0e8f6e;--accent-d:#0a6f56;--up:#0b8457;--down:#c0392b}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font:14px/1.5 "Inter","Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+h1{font-size:24px;letter-spacing:-.02em}h2{font-size:16px}
+a{color:var(--accent)}
+.muted{color:var(--muted)}.up{color:var(--up)}.down{color:var(--down)}
+.brand{font-weight:700;font-size:16px;display:flex;gap:10px;align-items:center}
+.logo{color:#34d3a6}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:0 1px 3px rgba(16,24,40,.05)}
+.btn{font:inherit;font-weight:600;padding:9px 16px;border-radius:9px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.btn:hover{border-color:#c5ccd8}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}.btn.primary:hover{background:var(--accent-d)}
+.btn.small{padding:4px 10px;font-size:12px}
+.btn.danger{color:var(--down)}
+label{display:block;font-weight:600;font-size:13px;margin-bottom:12px}
+input,select{display:block;width:100%;margin-top:5px;padding:9px 11px;font:inherit;border:1px solid #d0d5dd;border-radius:9px;background:#fff;color:var(--ink)}
+input:focus,select:focus,.btn:focus-visible,a:focus-visible{outline:3px solid rgba(14,143,110,.3);outline-offset:1px}
+.app{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+aside{background:var(--ink);color:#fff;padding:24px 16px;display:flex;flex-direction:column;gap:28px;position:sticky;top:0;height:100vh}
+nav{display:flex;flex-direction:column;gap:4px}
+nav a{color:#aab6c8;text-decoration:none;padding:10px 12px;border-radius:9px;font-weight:600}
+nav a:hover{background:#1a2a44;color:#fff}nav a.active{background:var(--accent);color:#fff}
+main{padding:28px 32px;min-width:0}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px;flex-wrap:wrap}
+#actions{display:flex;gap:10px;flex-wrap:wrap}#actions input{margin:0;width:230px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;margin-bottom:16px}
+.stat>span{display:block;color:var(--muted);font-size:13px}.stat strong{display:block;font-size:20px;margin-top:6px;font-variant-numeric:tabular-nums}.stat small{font-size:13px}
+.grid2{display:grid;grid-template-columns:3fr 2fr;gap:16px;margin-bottom:16px}
+.card h2{margin-bottom:14px}
+.chart{width:100%;height:auto;display:block}.chart text{font-size:11px;fill:var(--muted)}
+.donut{display:flex;gap:20px;align-items:center;flex-wrap:wrap}.donut svg{width:160px;height:160px}
+.legend{list-style:none;flex:1;min-width:160px}.legend li{display:flex;align-items:center;gap:8px;padding:3px 0}
+.legend i{width:10px;height:10px;border-radius:3px}.legend b{margin-left:auto}
+.table-card{padding:0;overflow-x:auto;margin-bottom:16px}.table-card h2{padding:18px 20px 0}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:12px 20px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:12px;color:var(--muted);font-weight:600}
+tr:last-child td{border-bottom:0}
+td.num,th.num{text-align:right}
+.tag{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:700;background:#eef1f6}
+.tag.BUY{background:#e3f4ee;color:var(--up)}.tag.SELL{background:#fbeaea;color:var(--down)}.tag.DIVIDEND{background:#eaf0fd;color:#2c55b8}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.cards .value{font-size:24px;font-weight:700;margin:12px 0 2px}.cards .row{display:flex;gap:8px;margin-top:16px}
+.empty{padding:40px;text-align:center;color:var(--muted)}
+dialog{margin:auto;border:0;border-radius:16px;padding:26px;width:min(440px,94vw);color:var(--ink)}
+dialog::backdrop{background:rgba(15,27,45,.55)}
+dialog h2{margin-bottom:16px;font-size:19px}
+menu{display:flex;justify-content:flex-end;gap:10px}
+.error{color:var(--down);margin-bottom:10px}.error:empty{display:none}
+#toast{position:fixed;right:20px;bottom:20px;background:var(--ink);color:#fff;padding:12px 18px;border-radius:10px;opacity:0;transform:translateY(8px);transition:.25s;pointer-events:none;max-width:360px}
+#toast.show{opacity:1;transform:none}
+@media(max-width:900px){.app,.grid2{grid-template-columns:minmax(0,1fr)}
+aside{position:static;height:auto;gap:14px;padding:14px}nav{flex-direction:row;overflow-x:auto}main{padding:16px}}
+@media(min-width:1200px){.stats{grid-template-columns:repeat(5,minmax(0,1fr))}.stat{padding:18px 14px}.stat strong{font-size:18px;overflow-wrap:anywhere}}
+</style>
+</head>
+<body>
+  <div id="app" class="app">
+    <aside>
+      <div class="brand"><span class="logo">◆</span> <span>Investment Manager</span></div>
+      <nav>
+        <a href="#dashboard">Dashboard</a>
+        <a href="#portfolios">Portfolios</a>
+        <a href="#assets">Assets</a>
+        <a href="#transactions">Transactions</a>
+      </nav>
+    </aside>
+    <main>
+      <header><h1 id="title"></h1><div id="actions"></div></header>
+      <div id="view"></div>
+    </main>
+  </div>
+
+  <dialog id="dialog">
+    <form id="dialog-form">
+      <h2 id="dialog-title"></h2>
+      <div id="dialog-fields"></div>
+      <p id="dialog-error" class="error" role="alert"></p>
+      <menu>
+        <button type="button" class="btn" id="dialog-cancel">Cancel</button>
+        <button class="btn primary">Save</button>
+      </menu>
+    </form>
+  </dialog>
+  <div id="toast" role="status"></div>
+  <script>
+'use strict';
+// Browser-only replacement for the Spring Boot REST API (demo use, data stays in this browser)
+(() => {
+  const KEY = 'investment-manager-v1';
+  const OWNER = 'demo'; // single local owner; keeps data saved by the previous version
+  const fail = (message, status = 409) => { throw Object.assign(new Error(message), { status }); };
+  const round = (v, d = 3) => Math.round((v + Number.EPSILON) * 10 ** d) / 10 ** d;
+  const sum = (list, f) => list.reduce((s, x) => s + f(x), 0);
+  const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  let db;
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { /* kept in memory */ } };
+
+  function load() {
+    if (db) return;
+    try { db = JSON.parse(localStorage.getItem(KEY)); } catch (e) { db = null; }
+    if (db) return;
+    db = { next: 100, portfolios: [], assets: [], transactions: [] };
+    db.portfolios.push({ id: 1, owner: OWNER, name: 'Growth', description: 'Long-term equities and crypto' },
+      { id: 2, owner: OWNER, name: 'Income', description: 'Bonds, funds and dividends' });
+    [['NOVA', 'Nova Technologies', 'STOCK', 48.5], ['ATLB', 'Atlas Bank', 'STOCK', 27.8], ['GOV29', 'Government Bond 2029', 'BOND', 101.2],
+      ['MEDF', 'Mediterranean Index Fund', 'FUND', 134.75], ['DCOIN', 'Demo Coin', 'CRYPTO', 890]]
+      .forEach(([symbol, name, type, currentPrice], i) => db.assets.push({ id: i + 1, owner: OWNER, symbol, name, type, currentPrice }));
+    [[1, 1, 'BUY', 200, 36.2, 12, 10], [1, 5, 'BUY', 6, 960, 25, 9], [2, 3, 'BUY', 80, 99.5, 15, 8], [2, 2, 'BUY', 300, 24.1, 18, 7],
+      [2, 4, 'BUY', 50, 118, 10, 5], [1, 1, 'SELL', 50, 44, 8, 3], [2, 2, 'DIVIDEND', 300, 1.1, 0, 2], [1, 1, 'BUY', 40, 45.3, 6, 1]]
+      .forEach(([portfolioId, assetId, type, quantity, price, fees, ago], i) => {
+        const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - ago);
+        db.transactions.push({ id: i + 1, owner: OWNER, portfolioId, assetId, type, quantity, price, fees, tradeDate: iso(d), note: '' });
+      });
+    save();
+  }
+
+  const mine = name => db[name].filter(x => x.owner === OWNER);
+  const find = (name, id) => mine(name).find(x => x.id === id) || fail('Record not found', 404);
+  const order = { BUY: 0, SELL: 1, DIVIDEND: 2 };
+  const sorted = list => [...list].sort((a, b) => a.tradeDate.localeCompare(b.tradeDate) || a.id - b.id);
+
+  // Weighted average cost, same rules as PortfolioCalculator.java
+  function replay(list) {
+    const positions = new Map();
+    [...list].sort((a, b) => a.tradeDate.localeCompare(b.tradeDate) || order[a.type] - order[b.type]).forEach(t => {
+      const key = t.portfolioId + ':' + t.assetId;
+      if (!positions.has(key)) positions.set(key, { portfolioId: t.portfolioId, assetId: t.assetId, quantity: 0, cost: 0, realized: 0, dividends: 0 });
+      const p = positions.get(key);
+      const gross = t.quantity * t.price;
+      if (t.type === 'BUY') { p.quantity = round(p.quantity + t.quantity, 6); p.cost += gross + t.fees; }
+      else if (t.type === 'SELL') {
+        if (t.quantity > p.quantity + 1e-9) fail(`Sale of ${t.quantity} on ${t.tradeDate} exceeds the quantity held (${p.quantity})`);
+        const removed = p.cost * t.quantity / p.quantity;
+        p.realized += gross - t.fees - removed;
+        p.cost -= removed;
+        p.quantity = round(p.quantity - t.quantity, 6);
+      } else p.dividends += gross - t.fees;
+    });
+    return [...positions.values()];
+  }
+
+  const total = t => round(t.quantity * t.price + (t.type === 'BUY' ? t.fees : -t.fees));
+  const view = t => ({ ...t, total: total(t), portfolio: find('portfolios', t.portfolioId).name, symbol: find('assets', t.assetId).symbol });
+
+  function holdings() {
+    return replay(mine('transactions')).filter(p => p.quantity > 0).map(p => {
+      const a = find('assets', p.assetId);
+      const marketValue = round(p.quantity * a.currentPrice);
+      const cost = round(p.cost);
+      return { ...p, portfolio: find('portfolios', p.portfolioId).name, symbol: a.symbol, name: a.name, type: a.type,
+        currentPrice: a.currentPrice, averageCost: p.cost / p.quantity, cost, marketValue,
+        profit: round(marketValue - cost), profitPercent: cost ? round((marketValue - cost) / cost * 100, 2) : 0 };
+    }).sort((a, b) => b.marketValue - a.marketValue);
+  }
+
+  function dashboard() {
+    const list = holdings();
+    const positions = replay(mine('transactions'));
+    const marketValue = round(sum(list, h => h.marketValue));
+    const cost = round(sum(list, h => h.cost));
+    const byType = {};
+    list.forEach(h => { byType[h.type] = (byType[h.type] || 0) + h.marketValue; });
+    const ledger = sorted(mine('transactions'));
+    const invested = [];
+    if (ledger.length) {
+      const [year, month] = ledger[0].tradeDate.split('-').map(Number);
+      const now = iso(new Date()).slice(0, 7);
+      let running = 0;
+      for (let d = new Date(year, month - 1, 1); iso(d).slice(0, 7) <= now; d.setMonth(d.getMonth() + 1)) {
+        const key = iso(d).slice(0, 7);
+        running += sum(ledger.filter(t => t.tradeDate.startsWith(key) && t.type !== 'DIVIDEND'), t => t.type === 'BUY' ? total(t) : -total(t));
+        invested.push({ month: key, value: round(running) });
+      }
+    }
+    return { marketValue, cost, unrealized: round(marketValue - cost), unrealizedPercent: cost ? round((marketValue - cost) / cost * 100, 2) : 0,
+      realized: round(sum(positions, p => p.realized)), dividends: round(sum(positions, p => p.dividends)), holdings: list,
+      allocation: Object.entries(byType).map(([label, value]) => ({ label, value })).sort((a, b) => b.value - a.value),
+      invested, recent: ledger.reverse().slice(0, 5).map(view) };
+  }
+
+  function write(resource, method, id, body) {
+    const existing = id ? find(resource, id) : null;
+    if (method === 'DELETE') {
+      if (resource === 'portfolios' && mine('transactions').some(t => t.portfolioId === id)) fail("Delete this portfolio's transactions first");
+      if (resource === 'assets' && mine('transactions').some(t => t.assetId === id)) fail('This asset has transactions and cannot be deleted');
+      const remaining = db[resource].filter(x => x !== existing);
+      if (resource === 'transactions') replay(remaining.filter(x => x.owner === OWNER));
+      db[resource] = remaining;
+      return;
+    }
+    const record = { ...body, id: id || db.next++, owner: OWNER };
+    if (resource === 'portfolios') {
+      record.name = record.name.trim() || fail('Name is required', 400);
+    } else if (resource === 'assets') {
+      record.symbol = record.symbol.trim().toUpperCase() || fail('Symbol is required', 400);
+      record.name = record.name.trim() || fail('Name is required', 400);
+      record.currentPrice = Number(record.currentPrice);
+      if (mine('assets').some(a => a.symbol === record.symbol && a.id !== id)) fail(`Symbol ${record.symbol} already exists`);
+    } else {
+      ['portfolioId', 'assetId', 'quantity', 'price', 'fees'].forEach(k => { record[k] = Number(record[k]); });
+      find('portfolios', record.portfolioId);
+      find('assets', record.assetId);
+      if (record.tradeDate > iso(new Date())) fail('The date cannot be in the future', 400);
+      replay([...mine('transactions').filter(t => t.id !== id), record]);
+    }
+    if (existing) Object.assign(existing, record);
+    else db[resource].push(record);
+  }
+
+  window.localApi = async (path, method, body) => {
+    load();
+    const [, resource, id] = path.split('/');
+    if (method !== 'GET') { write(resource, method, id && Number(id), body); return save(); }
+    if (resource === 'settings') return { currency: 'TND' };
+    if (resource === 'dashboard') return dashboard();
+    if (resource === 'assets') return mine('assets').sort((a, b) => a.symbol.localeCompare(b.symbol)).map(a => ({ ...a }));
+    if (resource === 'transactions') return sorted(mine('transactions')).reverse().map(view);
+    if (resource === 'portfolios') {
+      const list = holdings();
+      return mine('portfolios').sort((a, b) => a.name.localeCompare(b.name)).map(p => {
+        const own = list.filter(h => h.portfolioId === p.id);
+        const marketValue = sum(own, h => h.marketValue);
+        const cost = sum(own, h => h.cost);
+        return { ...p, marketValue, cost, profit: round(marketValue - cost) };
+      });
+    }
+    return fail('Not found', 404);
+  };
+})();
+</script>
+<script>
+'use strict';
+
+const $ = s => document.querySelector(s);
+const COLORS = ['#0e8f6e', '#2c55b8', '#d98e04', '#8e44ad', '#c0392b', '#1597a5', '#7f8c8d'];
+let user = null;
+
+// Escape every user-provided value before it goes into innerHTML
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c =>
+  ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const money = v => new Intl.NumberFormat('en-GB', { style: 'currency', currency: user.currency }).format(v);
+const num = v => new Intl.NumberFormat('en-GB', { maximumFractionDigits: 6 }).format(v);
+const signed = (v, text) => `<span class="${v < 0 ? 'down' : 'up'}">${v > 0 ? '+' : ''}${text}</span>`;
+const label = t => t.replace('_', ' ');
+async function api(path, { method = 'GET', body } = {}) {
+  // Standalone version: data is handled in the browser instead of the server
+  if (window.localApi) return window.localApi(path, method, body);
+  const res = await fetch('/api' + path, {
+    method,
+    headers: body ? { 'Content-Type': 'application/json' } : {},
+    body: body ? JSON.stringify(body) : undefined
+  });
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    throw new Error(data.message || 'Request failed (' + res.status + ')');
+  }
+  const text = await res.text();
+  return text ? JSON.parse(text) : null;
+}
+
+function toast(message) {
+  const t = $('#toast');
+  t.textContent = message;
+  t.classList.add('show');
+  clearTimeout(t.timer);
+  t.timer = setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+async function start() {
+  try {
+    user = await api('/settings');
+  } catch (e) {
+    toast(e.message);
+    return;
+  }
+  await render();
+}
+
+/* ---------- dialog ---------- */
+function field(f) {
+  const attrs = `name="${f.name}" ${f.required === false ? '' : 'required'}`;
+  if (f.options) {
+    return `<label>${f.label}<select ${attrs}>${f.options.map(([v, t]) =>
+      `<option value="${esc(v)}" ${String(v) === String(f.value) ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`;
+  }
+  return `<label>${f.label}<input ${attrs} type="${f.type || 'text'}" value="${esc(f.value)}" ${f.extra || ''}></label>`;
+}
+
+function openForm(title, fields, submit, buttonText = 'Save', done = 'Saved') {
+  $('#dialog-form menu .primary').textContent = buttonText;
+  $('#dialog-title').textContent = title;
+  $('#dialog-fields').innerHTML = fields.map(field).join('');
+  $('#dialog-error').textContent = '';
+  $('#dialog-form').onsubmit = async event => {
+    event.preventDefault();
+    try {
+      await submit(Object.fromEntries(new FormData(event.target)));
+      $('#dialog').close();
+      toast(done);
+      await render();
+    } catch (e) {
+      $('#dialog-error').textContent = e.message;
+    }
+  };
+  $('#dialog').showModal();
+}
+
+function remove(path, what) {
+  openForm(`Delete this ${what}?`, [], () => api(path, { method: 'DELETE' }), 'Delete', 'Deleted');
+}
+
+/* ---------- charts ---------- */
+function areaChart(points) {
+  if (!points.length) return '<p class="empty">No data yet</p>';
+  const W = 600, H = 240, L = 56, B = 24, T = 10;
+  const max = Math.max(...points.map(p => p.value), 1);
+  const min = Math.min(...points.map(p => p.value), 0);
+  const x = i => L + i * (W - L - 28) / Math.max(points.length - 1, 1);
+  const y = v => T + (H - T - B) * (1 - (v - min) / (max - min));
+  const line = points.map((p, i) => `${x(i)},${y(p.value)}`).join(' ');
+  const compact = v => new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(v);
+  const grid = [0, .25, .5, .75, 1].map(r => {
+    const v = min + (max - min) * r;
+    return `<line x1="${L}" x2="${W - 28}" y1="${y(v)}" y2="${y(v)}" stroke="#e6e9ef"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${compact(v)}</text>`;
+  }).join('');
+  const step = Math.ceil(points.length / 6);
+  const months = points.map((p, i) => i % step ? '' :
+    `<text x="${x(i)}" y="${H - 6}" text-anchor="middle">${new Date(p.month + '-01').toLocaleString('en', { month: 'short', year: '2-digit' })}</text>`).join('');
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Net invested over time">${grid}${months}
+    <polygon points="${x(0)},${y(min)} ${line} ${x(points.length - 1)},${y(min)}" fill="#0e8f6e" opacity=".12"/>
+    <polyline points="${line}" fill="none" stroke="#0e8f6e" stroke-width="2.5"/>
+    ${points.map((p, i) => `<circle cx="${x(i)}" cy="${y(p.value)}" r="3.5" fill="#0e8f6e"><title>${p.month}: ${money(p.value)}</title></circle>`).join('')}</svg>`;
+}
+
+function donut(slices) {
+  const total = slices.reduce((s, x) => s + x.value, 0);
+  if (!total) return '<p class="empty">No holdings yet</p>';
+  let offset = 25;
+  const rings = slices.map((s, i) => {
+    const pct = s.value / total * 100;
+    const ring = `<circle r="15.915" cx="21" cy="21" fill="none" stroke="${COLORS[i % COLORS.length]}" stroke-width="6"
+      stroke-dasharray="${pct} ${100 - pct}" stroke-dashoffset="${offset}"><title>${label(s.label)}: ${money(s.value)}</title></circle>`;
+    offset -= pct;
+    return ring;
+  }).join('');
+  return `<div class="donut"><svg viewBox="0 0 42 42">${rings}</svg><ul class="legend">${slices.map((s, i) =>
+    `<li><i style="background:${COLORS[i % COLORS.length]}"></i>${label(s.label)}<b>${(s.value / total * 100).toFixed(1)}%</b></li>`).join('')}</ul></div>`;
+}
+
+/* ---------- views ---------- */
+function table(headers, rows, empty) {
+  if (!rows.length) return `<p class="empty">${empty}</p>`;
+  return `<table><thead><tr>${headers.map(h => `<th class="${h[1] || ''}">${h[0]}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`;
+}
+
+const txHeaders = [['Date'], ['Type'], ['Asset'], ['Portfolio'], ['Quantity', 'num'], ['Price', 'num'], ['Total', 'num']];
+const txCells = t => `<td>${t.tradeDate}</td><td><span class="tag ${t.type}">${t.type}</span></td><td><b>${esc(t.symbol)}</b></td>
+  <td>${esc(t.portfolio)}</td><td class="num">${num(t.quantity)}</td><td class="num">${money(t.price)}</td><td class="num">${money(t.total)}</td>`;
+
+const views = {
+  async dashboard() {
+    const d = await api('/dashboard');
+    const stat = (name, value) => `<div class="card stat"><span>${name}</span><strong>${value}</strong></div>`;
+    const html = `<div class="stats">
+        ${stat('Market value', money(d.marketValue))}
+        ${stat('Cost basis', money(d.cost))}
+        ${stat('Unrealized profit', signed(d.unrealized, money(d.unrealized)) + ` <small>${d.unrealizedPercent}%</small>`)}
+        ${stat('Realized profit', signed(d.realized, money(d.realized)))}
+        ${stat('Dividends', money(d.dividends))}
+      </div>
+      <div class="grid2">
+        <div class="card"><h2>Net invested over time</h2>${areaChart(d.invested)}</div>
+        <div class="card"><h2>Allocation by type</h2>${donut(d.allocation)}</div>
+      </div>
+      <div class="card table-card"><h2>Holdings</h2>${table(
+        [['Asset'], ['Portfolio'], ['Quantity', 'num'], ['Avg cost', 'num'], ['Price', 'num'], ['Value', 'num'], ['Profit', 'num']],
+        d.holdings.map(h => `<tr><td><b>${esc(h.symbol)}</b> <span class="muted">${esc(h.name)}</span></td><td>${esc(h.portfolio)}</td>
+          <td class="num">${num(h.quantity)}</td><td class="num">${money(h.averageCost)}</td><td class="num">${money(h.currentPrice)}</td>
+          <td class="num">${money(h.marketValue)}</td><td class="num">${signed(h.profit, money(h.profit))} <small>${h.profitPercent}%</small></td></tr>`),
+        'Create a portfolio and an asset, then record your first purchase.')}</div>
+      <div class="card table-card"><h2>Recent transactions</h2>${table(txHeaders,
+        d.recent.map(t => `<tr>${txCells(t)}</tr>`), 'No transactions yet')}</div>`;
+    return { title: 'Dashboard', html };
+  },
+
+  async portfolios() {
+    const list = await api('/portfolios');
+    const form = p => openForm(p ? 'Edit portfolio' : 'New portfolio', [
+      { name: 'name', label: 'Name', value: p?.name, extra: 'maxlength="80"' },
+      { name: 'description', label: 'Description', value: p?.description, required: false, extra: 'maxlength="255"' }
+    ], body => api('/portfolios' + (p ? '/' + p.id : ''), { method: p ? 'PUT' : 'POST', body }));
+    return {
+      title: 'Portfolios',
+      html: list.length ? `<div class="cards">${list.map(p => `<div class="card"><h2>${esc(p.name)}</h2>
+        <p class="muted">${esc(p.description)}</p><div class="value">${money(p.marketValue)}</div>
+        <p>${signed(p.profit, money(p.profit))} <span class="muted">on ${money(p.cost)} invested</span></p>
+        <div class="row"><button class="btn small" data-edit="${p.id}">Edit</button><button class="btn small danger" data-del="${p.id}">Delete</button></div></div>`).join('')}</div>`
+        : '<div class="card empty">No portfolios yet</div>',
+      actions: [['New portfolio', () => form()]],
+      edit: id => form(list.find(p => p.id === id)),
+      del: id => remove('/portfolios/' + id, 'portfolio')
+    };
+  },
+
+  async assets() {
+    const list = await api('/assets');
+    const form = a => openForm(a ? 'Edit asset' : 'New asset', [
+      { name: 'symbol', label: 'Symbol', value: a?.symbol, extra: 'maxlength="20"' },
+      { name: 'name', label: 'Name', value: a?.name, extra: 'maxlength="100"' },
+      { name: 'type', label: 'Type', value: a?.type, options: ['STOCK', 'BOND', 'FUND', 'CRYPTO', 'REAL_ESTATE', 'CASH', 'OTHER'].map(t => [t, label(t)]) },
+      { name: 'currentPrice', label: 'Current price', type: 'number', value: a?.currentPrice, extra: 'min="0" step="any"' }
+    ], body => api('/assets' + (a ? '/' + a.id : ''), { method: a ? 'PUT' : 'POST', body }));
+    return {
+      title: 'Assets',
+      html: `<div class="card table-card">${table([['Symbol'], ['Name'], ['Type'], ['Current price', 'num'], ['']],
+        list.map(a => `<tr><td><b>${esc(a.symbol)}</b></td><td>${esc(a.name)}</td><td><span class="tag">${label(a.type)}</span></td>
+          <td class="num">${money(a.currentPrice)}</td><td class="num"><button class="btn small" data-edit="${a.id}">Update</button>
+          <button class="btn small danger" data-del="${a.id}">Delete</button></td></tr>`), 'No assets yet')}</div>`,
+      actions: [['New asset', () => form()]],
+      edit: id => form(list.find(a => a.id === id)),
+      del: id => remove('/assets/' + id, 'asset')
+    };
+  },
+
+  async transactions() {
+    const [list, portfolios, assets] = await Promise.all([api('/transactions'), api('/portfolios'), api('/assets')]);
+    const d = new Date();
+    const today = new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    const form = t => {
+      if (!portfolios.length || !assets.length) return toast('Create a portfolio and an asset first');
+      openForm(t ? 'Edit transaction' : 'New transaction', [
+        { name: 'type', value: t?.type, label: 'Type', options: [['BUY', 'Buy'], ['SELL', 'Sell'], ['DIVIDEND', 'Dividend']] },
+        { name: 'portfolioId', value: t?.portfolioId, label: 'Portfolio', options: portfolios.map(p => [p.id, p.name]) },
+        { name: 'assetId', value: t?.assetId, label: 'Asset', options: assets.map(a => [a.id, `${a.symbol} · ${a.name}`]) },
+        { name: 'quantity', label: 'Quantity (dividend: number of shares)', type: 'number', value: t?.quantity, extra: 'min="0.000001" step="any"' },
+        { name: 'price', label: 'Unit price (dividend: amount per share)', type: 'number', value: t?.price, extra: 'min="0" step="any"' },
+        { name: 'fees', label: 'Fees', type: 'number', value: t?.fees ?? 0, extra: 'min="0" step="any"' },
+        { name: 'tradeDate', label: 'Date', type: 'date', value: t?.tradeDate ?? today, extra: `max="${today}"` },
+        { name: 'note', label: 'Note', value: t?.note, required: false, extra: 'maxlength="255"' }
+      ], body => api('/transactions' + (t ? '/' + t.id : ''), { method: t ? 'PUT' : 'POST', body }));
+    };
+    const rows = items => table([...txHeaders, ['']], items.map(t =>
+      `<tr title="${esc(t.note)}">${txCells(t)}<td class="num"><button class="btn small" data-edit="${t.id}">Edit</button> <button class="btn small danger" data-del="${t.id}">Delete</button></td></tr>`), 'No transactions found');
+    const exportCsv = () => {
+      // Prefix formula characters so spreadsheets treat text as text
+      const cell = v => `"${String(v ?? '').replace(/^[=+\-@]/, "'$&").replace(/"/g, '""')}"`;
+      const lines = [['Date', 'Type', 'Asset', 'Portfolio', 'Quantity', 'Price', 'Fees', 'Total', 'Note'],
+        ...list.map(t => [t.tradeDate, t.type, t.symbol, t.portfolio, t.quantity, t.price, t.fees, t.total, t.note])];
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(new Blob(['﻿' + lines.map(l => l.map(cell).join(',')).join('\r\n')], { type: 'text/csv' }));
+      link.download = 'transactions.csv';
+      link.click();
+      URL.revokeObjectURL(link.href);
+    };
+    return {
+      title: 'Transactions',
+      html: `<div class="card table-card" id="tx">${rows(list)}</div>`,
+      search: q => { $('#tx').innerHTML = rows(list.filter(t => `${t.symbol} ${t.portfolio} ${t.type} ${t.tradeDate} ${t.note ?? ''}`.toLowerCase().includes(q.toLowerCase()))); },
+      actions: [['Export CSV', exportCsv, true], ['New transaction', () => form()]],
+      edit: id => form(list.find(t => t.id === id)),
+      del: id => remove('/transactions/' + id, 'transaction')
+    };
+  }
+};
+
+let current = {};
+let renderId = 0;
+
+async function render() {
+  if (!user) return;
+  const name = location.hash.slice(1) in views ? location.hash.slice(1) : 'dashboard';
+  const id = ++renderId;
+  document.querySelectorAll('nav a').forEach(a => a.classList.toggle('active', a.hash === '#' + name));
+  try {
+    const page = await views[name]();
+    if (id !== renderId) return;
+    current = page;
+    $('#title').textContent = page.title;
+    $('#view').innerHTML = page.html;
+    const actions = $('#actions');
+    actions.innerHTML = '';
+    if (page.search) {
+      const input = Object.assign(document.createElement('input'), { type: 'search', placeholder: 'Search…' });
+      input.setAttribute('aria-label', 'Search transactions');
+      input.oninput = () => page.search(input.value);
+      actions.append(input);
+    }
+    (page.actions || []).forEach(([text, handler, secondary]) => {
+      const button = Object.assign(document.createElement('button'), { className: secondary ? 'btn' : 'btn primary', textContent: text });
+      button.onclick = handler;
+      actions.append(button);
+    });
+  } catch (e) {
+    toast(e.message);
+  }
+}
+
+$('#view').addEventListener('click', e => {
+  if (e.target.dataset.edit) current.edit(Number(e.target.dataset.edit));
+  if (e.target.dataset.del) current.del(Number(e.target.dataset.del));
+});
+$('#dialog-cancel').onclick = () => $('#dialog').close();
+window.addEventListener('hashchange', render);
+start();
+</script>
+</body>
+</html>
